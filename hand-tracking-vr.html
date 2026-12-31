@@ -9,7 +9,7 @@ canvas{display:block;touch-action:none}
 #vr,#link{position:fixed;right:12px;bottom:12px;margin-bottom:env(safe-area-inset-bottom,0px);padding:12px 18px;border-radius:30px;border:1px solid #7c86ff;background:#1c1d33;color:#fff;font-size:15px;text-decoration:none}
 #link{left:12px;right:auto;display:none}
 </style></head><body>
-<button id="manos" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));padding:12px 18px;border-radius:30px;border:1px solid #7c86ff;background:#1c1d33;color:#fff;font-size:15px">Activar manos</button><button id="vr">Modo VR</button><a id="link" target="_blank" rel="noopener"></a>
+<button id="manos" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));padding:12px 18px;border-radius:30px;border:1px solid #7c86ff;background:#1c1d33;color:#fff;font-size:15px">Activar manos</button><button id="gyro" style="position:fixed;left:12px;top:calc(64px + env(safe-area-inset-top,0px));padding:12px 18px;border-radius:30px;border:1px solid #7c86ff;background:#1c1d33;color:#fff;font-size:15px">Activar giroscopio</button><button id="vr">Modo VR</button><a id="link" target="_blank" rel="noopener"></a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE, R=new T.WebGLRenderer({antialias:true});
@@ -116,10 +116,17 @@ el.onpointermove=e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down
 el.onpointerup=e=>{if(down&&down.m<10)usar(zona(vr?{x:0,y:0}:{x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2}));down=null};
 function orient(e){if(e.alpha==null)return;const d=Math.PI/180,q=new T.Quaternion().setFromEuler(new T.Euler(e.beta*d,e.alpha*d,-e.gamma*d,'YXZ'));
  q.multiply(new T.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2));
- q.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-((screen.orientation&&screen.orientation.angle)||window.orientation||0)*d));giro=q}
-document.getElementById('vr').onclick=async e=>{vr=!vr;mira.visible=vr;e.target.textContent=vr?'Salir VR':'Modo VR';
- if(vr){try{const D=window.DeviceOrientationEvent;if(!D.requestPermission||await D.requestPermission()==='granted')addEventListener('deviceorientation',orient)}catch(x){}}
- else{removeEventListener('deviceorientation',orient);giro=null}size()};
+ q.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-((screen.orientation&&screen.orientation.angle)||window.orientation||0)*d));
+ if(centro===null){const f=new T.Vector3(0,0,-1).applyQuaternion(q);centro=Math.atan2(-f.x,-f.z)}
+ q.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-centro));giro=q}
+let centro=null,activo=false;const bg=document.getElementById('gyro');
+async function giroscopio(on){
+ if(on&&!activo){try{const D=window.DeviceOrientationEvent;if(D.requestPermission&&await D.requestPermission()!=='granted'){bg.textContent='Permiso denegado';return}
+  centro=null;addEventListener('deviceorientation',orient);activo=true}catch(x){bg.textContent='Giroscopio no disponible';return}}
+ else if(!on){removeEventListener('deviceorientation',orient);giro=null;activo=false}
+ bg.textContent=activo?'Giroscopio activo':'Activar giroscopio'}
+bg.onclick=()=>giroscopio(!activo)
+document.getElementById('vr').onclick=e=>{vr=!vr;mira.visible=vr;e.target.textContent=vr?'Salir VR':'Modo VR';if(vr)giroscopio(true);size()};
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;
  cam.fov=cam.aspect<1?85:62;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
