@@ -151,7 +151,7 @@ function usar(z){
  if(z==='buscar')ventana('Google','https://www.google.com/webhp?igu=1','https://www.google.com');
  if(z==='tienda')ver(tienda);
  if(z==='volver')ver(lib);
- if(z==='juego')ventana('Juego','juego.html'+(vr?'#vr':''));
+ if(z==='juego')ventana('Juego','juego.html?v=3'+(vr?'#vr':''));
  if(z==='obtener'){if(tengo)return usar('juego');tengo=true;try{localStorage.setItem('smam-juego','1')}catch(e){}tienda.redraw(true);lib.redraw(true)}
  if(z.startsWith('ir'))ir(+z[2])}
 const el=R.domElement;
