@@ -17,7 +17,7 @@ h1{font-size:clamp(2.4rem,9vw,4.5rem);font-style:italic;font-weight:900;color:#f
 p{background:#0c0822cc;padding:10px 14px;border-radius:12px;font-size:.9rem;max-width:60ch}
 button{background:#b6ff2e;box-shadow:0 5px 0 #4e7a00;min-width:240px}
 #flat{background:#fff;box-shadow:0 5px 0 #7b4dff}
-</style><style>#menu{display:none!important}</style></head><body>
+</style></head><body>
 <div id="menu">
 <h1>Spiderman VR</h1>
 <p>Telaraña: pulgar, índice y meñique estirados. Mano abierta en una pared: agarrarte (baja la mano para subir, cierra el puño para soltar). Solo el índice: caminar. Pulgar arriba: curarte. Golpea con el puño. Telaraña a un enemigo: tira hacia ti para ir a él, o muévela a un lado o arriba para lanzarlo. Las dos manos abiertas en alto: alas. Juntas: Sombra.</p>
@@ -279,7 +279,6 @@ async function start(vr){
  $('menu').style.display='none';playing=true;
 }
 $('vr').onclick=()=>start(true);$('flat').onclick=()=>start(false);
-setTimeout(()=>start(location.hash==='#vr'),0);
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);});
 const ui=$('ui'),u=ui.getContext('2d');
 function drawUI(){

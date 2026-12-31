@@ -79,14 +79,15 @@ const menu=panel(1.3,.27,1040,(g,w,h,sel)=>{rr(g,3,3,w-6,h-6,105,'rgba(24,25,46,
  [345,690].forEach(x=>{g.fillStyle='#667';g.fillRect(x,50,3,h-100)});
  lens(g,180,h/2);pin(g,520,h/2);books(g,825,h/2,1.3)});
 menu.position.set(0,1.45,-1.8);S.add(menu);
-const lib=panel(1.45,.62,1160,(g,w,h,tengo)=>{rr(g,3,3,w-6,h-6,44,'rgba(27,28,40,.97)','#565b80');
+const lib=panel(1.45,.92,1160,(g,w,h,tengo)=>{rr(g,3,3,w-6,h-6,44,'rgba(27,28,40,.97)','#565b80');
  books(g,95,78,1);txt(g,'Biblioteca',165,80,42,'left');lens(g,975,80);txt(g,'⚙',1080,82,70);
  rr(g,70,150,400,280,32,'#34364a');
  g.strokeStyle='#2f7bff';g.lineWidth=14;g.strokeRect(220,235,100,85);g.beginPath();g.arc(270,235,28,Math.PI,0);g.stroke();
  txt(g,'Tienda',270,385,36);
  if(tengo){rr(g,500,150,400,280,32,'#2a1c55');txt(g,'Juego de',700,260,42);txt(g,'telarañas',700,320,42)}
+ [['Gilla VR','#6b5a12'],['FNAF 1 VR','#4a1620']].forEach(([n,c],i)=>{rr(g,70+i*430,450,400,230,32,c);txt(g,n,270+i*430,565,44)});
  rr(g,w/2-75,h-45,150,10,5,'#bbb')});
-lib.position.set(0,1.21,-1.78);lib.visible=false;S.add(lib);
+lib.position.set(0,1.06,-1.78);lib.visible=false;S.add(lib);
 
 const tienda=panel(1.45,.8,1160,(g,w,h,tengo)=>{rr(g,3,3,w-6,h-6,44,'rgba(27,28,40,.98)','#565b80');
  txt(g,'‹  Tienda',60,70,42,'left');lens(g,975,70);txt(g,'⚙',1080,72,70);
@@ -141,7 +142,9 @@ document.getElementById('cerrar').onclick=()=>{marco.src='about:blank';app.style
 function zona(p){ray.setFromCamera(p,cam);const h=ray.intersectObjects(PANELES().filter(o=>o.visible))[0];if(!h)return'';
  const u=h.uv.x,v=h.uv.y;if(h.object===menu)return u<.34?'buscar':u<.67?'mapas':'biblio';
  if(h.object===mundos)return v>.12&&v<.72?'ir'+Math.min(3,Math.floor(u*4)):'';
- if(h.object===lib&&tengo&&u>.43&&u<.78&&v>.2&&v<.78)return'juego';
+ if(h.object===lib){const der=u>.43&&u<.78,izq=u>.06&&u<.41;
+  if(v>.08&&v<.39)return izq?'gilla':der?'fnaf':'';
+  if(v>.42&&v<.8)return izq?'tienda':der&&tengo?'juego':'';return''}
  if(h.object===tienda)return u<.25&&v>.85?'volver':u>.72&&v<.3&&v>.07?'obtener':'';
  return u>.06&&u<.41&&v>.2&&v<.78?'tienda':''}
 function ver(p){[lib,tienda,mundos].forEach(o=>o.visible=o===p);menu.position.y=p?1.92:1.45;menu.redraw(p===lib||p===tienda)}
@@ -151,6 +154,8 @@ function usar(z){
  if(z==='buscar')ventana('Google','https://www.google.com/webhp?igu=1','https://www.google.com');
  if(z==='tienda')ver(tienda);
  if(z==='volver')ver(lib);
+ if(z==='gilla')ventana('Gilla VR','gilla.html');
+ if(z==='fnaf')ventana('FNAF 1 VR','turno_nocturno_vr.html');
  if(z==='juego')ventana('Juego','juego.html?v=3'+(vr?'#vr':''));
  if(z==='obtener'){if(tengo)return usar('juego');tengo=true;try{localStorage.setItem('smam-juego','1')}catch(e){}tienda.redraw(true);lib.redraw(true)}
  if(z.startsWith('ir'))ir(+z[2])}
